@@ -59,6 +59,13 @@ def ramanujan_subspace_basis(q: int, length: int) -> np.ndarray:
     return basis
 
 
+def _convolve_same(sig: np.ndarray, kernel: np.ndarray) -> np.ndarray:
+    """Convolve sig with kernel and always return an array of exact length len(sig)."""
+    full = np.convolve(sig, kernel, mode="full")
+    start = (len(kernel) - 1) // 2
+    return full[start : start + len(sig)]
+
+
 def global_ramanujan_spectrum(
     channels: np.ndarray, q_max: int = 20
 ) -> tuple[np.ndarray, np.ndarray]:
@@ -93,11 +100,12 @@ def ramanujan_filter_bank(
 ) -> tuple[np.ndarray, np.ndarray]:
     """
     Compute localized time-period energy map using L2-normalized FIR Ramanujan Filter Bank.
-    Returns (periods, energy_map) with energy_map shape (q_max, N).
+    Returns (periods, energy_map) with energy_map shape (max_q, N).
     """
     num_ch, length = channels.shape
-    periods = np.arange(1, q_max + 1)
-    energy_map = np.zeros((q_max, length), dtype=np.float64)
+    max_q = min(q_max, length)
+    periods = np.arange(1, max_q + 1)
+    energy_map = np.zeros((max_q, length), dtype=np.float64)
 
     for i, q in enumerate(periods):
         q_int = int(q)
@@ -108,12 +116,12 @@ def ramanujan_filter_bank(
 
         local_energy = np.zeros(length, dtype=np.float64)
         for c in range(num_ch):
-            y = np.convolve(channels[c], h, mode="same")
+            y = _convolve_same(channels[c], h)
             local_energy += y ** 2
 
-        win_len = max(1, smooth_S * q_int)
+        win_len = max(1, min(smooth_S * q_int, length))
         smoother = np.ones(win_len, dtype=np.float64) / win_len
-        energy_map[i] = np.convolve(local_energy, smoother, mode="same")
+        energy_map[i] = _convolve_same(local_energy, smoother)
 
     return periods, energy_map
 
