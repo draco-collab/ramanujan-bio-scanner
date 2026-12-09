@@ -30,37 +30,49 @@ from ramanujan_math import (
 )
 
 # ==============================================================================
-# Page Configuration & Clinical Palette Constants
+# Page Configuration & Scientific Palette Constants
 # ==============================================================================
-CLINICAL_BG = "#F4F8FA"
-CLINICAL_CARD = "#FFFFFF"
-CLINICAL_BORDER = "#E2E8F0"
-CLINICAL_TEXT = "#0F172A"
-CLINICAL_MUTED = "#475569"
-MEDICAL_TEAL = "#0F766E"
-CLINICAL_CORAL = "#E11D48"
+SURFACE_BG = "#F4F8FA"
+CHART_PAPER_BG = "#FFFFFF"
+CHART_PLOT_BG = "#F8FAFC"
+BORDER_COLOR = "#E2E8F0"
+TEXT_PRIMARY = "#0F172A"
+TEXT_MUTED = "#475569"
+
+VIBRANT_TEAL = "#0D9488"
+ROYAL_BLUE = "#2563EB"
+OCEAN_BLUE = "#0284C7"
+INDIGO_ACCENT = "#4F46E5"
+EMERALD_ACCENT = "#059669"
+CORAL_ROSE = "#F43F5E"
+
+PLOTLY_CONFIG = {
+    "responsive": True,
+    "scrollZoom": False,
+    "displaylogo": False,
+}
 
 st.set_page_config(
-    page_title="Ramanujan Bio-Scanner | Team Nexora",
+    page_title="Ramanujan Bio-Scanner",
     page_icon="🧬",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 # ==============================================================================
-# Clinical Medical Aesthetic (Custom CSS)
+# Responsive Scientific Dashboard CSS
 # ==============================================================================
-CLINICAL_CSS = """
+DASHBOARD_CSS = """
 <style>
-/* Global Clinical Surface */
+/* Global Surface */
 .stApp, [data-testid="stAppViewContainer"] {
     background-color: #F4F8FA;
     color: #0F172A;
 }
 
 .block-container {
-    padding-top: 1.5rem;
-    padding-bottom: 2.5rem;
+    padding: 1.25rem 1.25rem 3rem 1.25rem;
+    max-width: 100%;
 }
 
 /* Sidebar Styling */
@@ -79,127 +91,123 @@ CLINICAL_CSS = """
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #0F766E;
+    color: #0D9488;
     border-bottom: 1px solid #E2E8F0;
     padding-bottom: 6px;
     margin: 16px 0 10px 0;
 }
 
-/* Top Clinical Header Banner */
-.clinical-header {
-    background: linear-gradient(135deg, #FFFFFF 0%, #F0FDFA 100%);
-    border: 1px solid #E2E8F0;
-    border-left: 5px solid #0F766E;
-    border-radius: 12px;
-    padding: 20px 26px;
+/* Top Hero Banner */
+.hero-banner {
+    background: linear-gradient(135deg, #0F766E 0%, #0284C7 55%, #4338CA 100%);
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 22px 28px;
     margin-bottom: 18px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 6px 18px rgba(15, 118, 110, 0.16);
 }
 
-.clinical-header-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.clinical-badge {
-    display: inline-block;
-    background-color: #CCFBF1;
-    color: #0F766E;
-    border: 1px solid #99F6E4;
-    border-radius: 999px;
-    padding: 3px 12px;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-}
-
-.clinical-title {
+.hero-title {
     margin: 0;
-    font-size: 1.85rem;
+    font-size: 1.9rem;
     font-weight: 800;
-    color: #0F172A;
+    color: #FFFFFF;
     letter-spacing: -0.02em;
     line-height: 1.2;
 }
 
-.clinical-subtitle {
-    margin: 6px 0 0 0;
-    font-size: 0.98rem;
-    color: #475569;
+.hero-subtitle {
+    margin: 8px 0 0 0;
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.92);
     font-weight: 500;
-}
-
-.clinical-status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: #0F172A;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-.clinical-status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: #0F766E;
-    display: inline-block;
+    line-height: 1.45;
 }
 
 /* Tab Bar Styling */
 [data-baseweb="tab-list"] {
-    gap: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     background-color: transparent;
     border-bottom: 2px solid #E2E8F0;
+    padding-bottom: 6px;
     margin-bottom: 16px;
 }
 
 [data-baseweb="tab"] {
-    background-color: transparent;
-    border-radius: 8px 8px 0 0;
-    padding: 10px 18px;
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 0.55rem 1rem;
     font-weight: 600;
     color: #475569;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    white-space: nowrap;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 [data-baseweb="tab"]:hover {
-    color: #0F766E;
-    background-color: rgba(15, 118, 110, 0.05);
+    color: #0D9488;
+    border-color: #99F6E4;
+    background-color: #F0FDFA;
 }
 
 [data-baseweb="tab"][aria-selected="true"] {
     color: #0F766E;
-    background-color: #FFFFFF;
-    border-bottom: 3px solid #0F766E;
+    background-color: #F0FDFA;
+    border-color: #0D9488;
+    box-shadow: inset 0 -3px 0 #0D9488;
 }
 
 [data-baseweb="tab-highlight"] {
-    background-color: #0F766E;
+    display: none;
 }
 
-/* Clinical KPI Metric Cards */
+/* Color-Coded KPI Metric Cards */
 [data-testid="stMetric"] {
     background-color: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-left: 4px solid #0F766E;
+    border-left: 5px solid #0D9488;
+    border-top: 3px solid #0D9488;
     border-radius: 12px;
     padding: 14px 18px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1) [data-testid="stMetric"],
+[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(1) [data-testid="stMetric"] {
+    background-color: #F0FDFA;
+    border-color: #99F6E4;
+    border-left: 5px solid #0D9488;
+    border-top: 3px solid #0D9488;
+}
+
+[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) [data-testid="stMetric"],
+[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(2) [data-testid="stMetric"] {
+    background-color: #F0F9FF;
+    border-color: #BAE6FD;
+    border-left: 5px solid #0284C7;
+    border-top: 3px solid #0284C7;
+}
+
+[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(3) [data-testid="stMetric"],
+[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(3) [data-testid="stMetric"] {
+    background-color: #EEF2FF;
+    border-color: #C7D2FE;
+    border-left: 5px solid #4F46E5;
+    border-top: 3px solid #4F46E5;
+}
+
+[data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(4) [data-testid="stMetric"],
+[data-testid="stHorizontalBlock"] > [data-testid="column"]:nth-child(4) [data-testid="stMetric"] {
+    background-color: #ECFDF5;
+    border-color: #A7F3D0;
+    border-left: 5px solid #059669;
+    border-top: 3px solid #059669;
 }
 
 [data-testid="stMetricLabel"] {
-    color: #475569;
+    color: #334155;
     font-size: 0.84rem;
     font-weight: 600;
 }
@@ -209,21 +217,21 @@ CLINICAL_CSS = """
     font-weight: 700;
 }
 
-/* Elevated Cards for Charts & Tables */
+/* Elevated Containers for Charts & Dataframes (No overflow:hidden or fixed heights) */
 [data-testid="stPlotlyChart"],
 [data-testid="stDataFrame"] {
     background-color: #FFFFFF;
     border: 1px solid #E2E8F0;
     border-radius: 12px;
-    padding: 10px 12px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    padding: 8px 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
-/* Clinical Callout Banners */
-.clinical-callout-teal {
+/* Scientific Callout Banners */
+.callout-teal {
     background-color: #F0FDFA;
     border: 1px solid #99F6E4;
-    border-left: 4px solid #0F766E;
+    border-left: 4px solid #0D9488;
     border-radius: 12px;
     padding: 12px 16px;
     margin: 8px 0 14px 0;
@@ -231,10 +239,10 @@ CLINICAL_CSS = """
     font-size: 0.92rem;
 }
 
-.clinical-callout-coral {
+.callout-rose {
     background-color: #FFF1F2;
     border: 1px solid #FECDD3;
-    border-left: 4px solid #E11D48;
+    border-left: 4px solid #F43F5E;
     border-radius: 12px;
     padding: 12px 16px;
     margin: 8px 0 14px 0;
@@ -242,10 +250,10 @@ CLINICAL_CSS = """
     font-size: 0.92rem;
 }
 
-/* Inputs, Text Areas & Uploader */
+/* Text Areas & File Uploader */
 .stTextArea textarea {
     background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
+    border: 1px solid #CBD5E1;
     border-radius: 10px;
     color: #0F172A;
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -257,40 +265,82 @@ CLINICAL_CSS = """
     border-radius: 12px;
 }
 
-/* Download Button */
+/* Primary & Download Buttons */
+.stButton > button,
 .stDownloadButton > button {
-    background-color: #0F766E;
+    background: linear-gradient(90deg, #0D9488, #0284C7);
     color: #FFFFFF;
-    border: 1px solid #0F766E;
+    border: none;
     border-radius: 10px;
     font-weight: 600;
-    padding: 0.5rem 1.1rem;
-    transition: background-color 0.15s ease;
+    min-height: 44px;
+    margin: 0.4rem 0;
+    padding: 0.55rem 1.2rem;
+    box-shadow: 0 2px 6px rgba(13, 148, 136, 0.22);
+    transition: filter 0.15s ease, transform 0.1s ease;
 }
 
+.stButton > button:hover,
 .stDownloadButton > button:hover {
-    background-color: #115E59;
-    border-color: #115E59;
+    filter: brightness(0.94);
     color: #FFFFFF;
+}
+
+/* Mobile-First Responsive Rules */
+@media (max-width: 768px) {
+    .block-container {
+        padding: 1.25rem 1.25rem 3rem 1.25rem;
+    }
+
+    .hero-banner {
+        padding: 18px 18px;
+        border-radius: 14px;
+    }
+
+    .hero-title {
+        font-size: 1.45rem;
+    }
+
+    .hero-subtitle {
+        font-size: 0.9rem;
+    }
+
+    [data-testid="stHorizontalBlock"] {
+        flex-direction: column !important;
+        gap: 0.75rem !important;
+    }
+
+    [data-testid="stHorizontalBlock"] > [data-testid="stColumn"],
+    [data-testid="stHorizontalBlock"] > [data-testid="column"] {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+        min-width: 0 !important;
+    }
+
+    [data-baseweb="tab-list"] {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    [data-baseweb="tab"] {
+        padding: 0.5rem 0.8rem;
+        font-size: 0.86rem;
+    }
+
+    .stButton > button,
+    .stDownloadButton > button {
+        width: 100% !important;
+    }
 }
 </style>
 """
-st.markdown(CLINICAL_CSS, unsafe_allow_html=True)
+st.markdown(DASHBOARD_CSS, unsafe_allow_html=True)
 
 st.markdown(
     """
-<div class="clinical-header">
-<div class="clinical-header-row">
-<div>
-<div class="clinical-badge">Team Nexora &nbsp;|&nbsp; RAMANUJAN REIMAGINED 2026</div>
-<h1 class="clinical-title">Ramanujan Bio-Scanner</h1>
-<p class="clinical-subtitle">Alignment-Free DNA &amp; Protein Repeat Detection via Exact Integer Ramanujan Filter Banks</p>
-</div>
-<div class="clinical-status-pill">
-<span class="clinical-status-dot"></span>
-<span>Clinical Bioinformatics Dashboard</span>
-</div>
-</div>
+<div class="hero-banner">
+<h1 class="hero-title">Ramanujan Bio-Scanner</h1>
+<p class="hero-subtitle">Alignment-Free DNA &amp; Protein Repeat Detection via Exact Integer Ramanujan Filter Banks</p>
 </div>
 """,
     unsafe_allow_html=True,
@@ -306,36 +356,35 @@ def encode_sequence(seq: str, mode: str) -> np.ndarray:
     return encode_protein_20ch(seq)
 
 
-def style_clinical_plotly(fig: go.Figure, height: int | None = None) -> go.Figure:
-    """Apply a uniform white clinical theme to every Plotly figure."""
-    layout_kwargs = dict(
+def style_scientific_plotly(fig: go.Figure) -> go.Figure:
+    """Apply stable white/slate styling and fixed dimensions so Plotly charts never disappear on zoom/pan."""
+    fig.update_layout(
         template="plotly_white",
-        paper_bgcolor="#FFFFFF",
-        plot_bgcolor="#FFFFFF",
+        paper_bgcolor=CHART_PAPER_BG,
+        plot_bgcolor=CHART_PLOT_BG,
+        autosize=True,
+        height=380,
         font=dict(
             family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
-            color=CLINICAL_TEXT,
+            color=TEXT_PRIMARY,
             size=12,
         ),
-        title=dict(font=dict(size=15, color=CLINICAL_TEXT), x=0.01, xanchor="left"),
+        title=dict(font=dict(size=15, color=TEXT_PRIMARY), x=0.01, xanchor="left"),
         margin=dict(l=52, r=24, t=54, b=46),
     )
-    if height is not None:
-        layout_kwargs["height"] = height
-    fig.update_layout(**layout_kwargs)
     fig.update_xaxes(
-        gridcolor=CLINICAL_BORDER,
+        gridcolor=BORDER_COLOR,
         linecolor="#CBD5E1",
         zerolinecolor="#CBD5E1",
-        tickfont=dict(color=CLINICAL_MUTED),
-        title_font=dict(color=CLINICAL_TEXT),
+        tickfont=dict(color=TEXT_MUTED),
+        title_font=dict(color=TEXT_PRIMARY),
     )
     fig.update_yaxes(
-        gridcolor=CLINICAL_BORDER,
+        gridcolor=BORDER_COLOR,
         linecolor="#CBD5E1",
         zerolinecolor="#CBD5E1",
-        tickfont=dict(color=CLINICAL_MUTED),
-        title_font=dict(color=CLINICAL_TEXT),
+        tickfont=dict(color=TEXT_MUTED),
+        title_font=dict(color=TEXT_PRIMARY),
     )
     return fig
 
@@ -448,7 +497,7 @@ with tab1:
     if uploaded_seq is not None:
         safe_name = html.escape(uploaded_fasta.name)
         st.markdown(
-            f'<div class="clinical-callout-teal"><strong>FASTA File Active:</strong> '
+            f'<div class="callout-teal"><strong>FASTA File Active:</strong> '
             f'<code>{safe_name}</code> ({len(uploaded_seq)} residues parsed; FASTA headers and whitespace stripped). '
             f'Clear the uploader in the sidebar to edit manually or use presets.</div>',
             unsafe_allow_html=True,
@@ -497,24 +546,25 @@ with tab1:
                 y=periods[1:],
                 aspect="auto",
                 origin="lower",
-                color_continuous_scale="YlGnBu",
+                color_continuous_scale="Viridis",
                 labels={"x": "Sequence Position (Index)", "y": "Integer Period (q)", "color": "RFB Energy"},
                 title="Localized Time-Period Map (L2-Normalized FIR Ramanujan Filter Bank)",
             )
-            style_clinical_plotly(fig_heat)
-            st.plotly_chart(fig_heat, use_container_width=True)
+            style_scientific_plotly(fig_heat)
+            st.plotly_chart(fig_heat, use_container_width=True, config=PLOTLY_CONFIG)
 
         with col_right:
+            bar_colors = [ROYAL_BLUE if int(p) == top_q else VIBRANT_TEAL for p in periods[1:]]
             fig_spec = px.bar(
                 x=periods[1:],
                 y=strengths[1:],
                 labels={"x": "Integer Period (q)", "y": "DOF-Normalized Subspace Strength"},
                 title="Global Ramanujan Strength-vs-Period Spectrum",
             )
-            fig_spec.update_traces(marker_color=MEDICAL_TEAL, marker_line_width=0)
+            fig_spec.update_traces(marker_color=bar_colors, marker_line_width=0)
             fig_spec.update_xaxes(dtick=1)
-            style_clinical_plotly(fig_spec)
-            st.plotly_chart(fig_spec, use_container_width=True)
+            style_scientific_plotly(fig_spec)
+            st.plotly_chart(fig_spec, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.subheader("Detected Tandem Repeat Regions")
         if detections:
@@ -528,7 +578,7 @@ with tab1:
                 data=csv_report,
                 file_name="ramanujan_repeat_report.csv",
                 mime="text/csv",
-                help="Export detected tandem repeat coordinates and peak RFB energies as a CSV clinical report.",
+                help="Export detected tandem repeat coordinates and peak RFB energies as a CSV report.",
             )
         else:
             st.info("No localized regions exceeded the Z-score threshold. Try lowering Detection Sensitivity.")
@@ -538,7 +588,7 @@ with tab1:
 # ==============================================================================
 with tab2:
     st.markdown(
-        '<div class="clinical-callout-teal">'
+        '<div class="callout-teal">'
         "Compare <strong>Ramanujan Subspace Projection</strong> (exact integer periods) against a "
         "<strong>Standard DFT</strong> (bins locked to <em>N/k</em>, which smear spectral energy whenever "
         "the repeat period does not divide <em>N</em>)."
@@ -568,8 +618,8 @@ with tab2:
 
         if has_dft_leakage:
             st.markdown(
-                f'<div class="clinical-callout-coral">'
-                f"<strong>DFT Baseline Spectral Leakage Detected:</strong> Because sequence length "
+                f'<div class="callout-rose">'
+                f"<strong>DFT Spectral Leakage Detected:</strong> Because sequence length "
                 f"<code>N = {len(seq_active)}</code> is not divisible by the true period, the DFT peak shifts "
                 f"to non-integer period <code>{top_dft_p:.2f}</code> and disperses power across adjacent bins, "
                 f"whereas the Ramanujan Filter Bank locks cleanly onto integer <code>q = {top_ram_q}</code>."
@@ -579,16 +629,17 @@ with tab2:
 
         b1, b2 = st.columns(2)
         with b1:
+            ram_colors = [ROYAL_BLUE if int(p) == top_ram_q else VIBRANT_TEAL for p in p_ram[1:]]
             fig_r = px.bar(
                 x=p_ram[1:],
                 y=s_ram[1:],
                 labels={"x": "Integer Period q", "y": "Normalized Strength"},
                 title="Ramanujan Subspace Spectrum (Sharp Integer Peaks)",
             )
-            fig_r.update_traces(marker_color=MEDICAL_TEAL, marker_line_width=0)
+            fig_r.update_traces(marker_color=ram_colors, marker_line_width=0)
             fig_r.update_xaxes(dtick=1)
-            style_clinical_plotly(fig_r)
-            st.plotly_chart(fig_r, use_container_width=True)
+            style_scientific_plotly(fig_r)
+            st.plotly_chart(fig_r, use_container_width=True, config=PLOTLY_CONFIG)
         with b2:
             fig_d = go.Figure()
             fig_d.add_trace(
@@ -597,10 +648,10 @@ with tab2:
                     y=s_dft,
                     mode="lines+markers",
                     name="DFT Power",
-                    line=dict(color=CLINICAL_CORAL, width=2.5),
-                    marker=dict(color=CLINICAL_CORAL, size=7),
+                    line=dict(color=CORAL_ROSE, width=2.5),
+                    marker=dict(color=CORAL_ROSE, size=7),
                     fill="tozeroy",
-                    fillcolor="rgba(225, 29, 72, 0.08)",
+                    fillcolor="#FFE4E6",
                 )
             )
             fig_d.update_layout(
@@ -608,8 +659,8 @@ with tab2:
                 xaxis_title="Period (N / k)",
                 yaxis_title="DFT Power",
             )
-            style_clinical_plotly(fig_d)
-            st.plotly_chart(fig_d, use_container_width=True)
+            style_scientific_plotly(fig_d)
+            st.plotly_chart(fig_d, use_container_width=True, config=PLOTLY_CONFIG)
     else:
         st.warning("Provide at least 10 bases or amino acids in Tab 1 to run the Ramanujan vs. DFT benchmark.")
 
@@ -618,7 +669,7 @@ with tab2:
 # ==============================================================================
 with tab3:
     st.markdown(
-        '<div class="clinical-callout-teal">'
+        '<div class="callout-teal">'
         "Paste multiple sequences—even with <strong>different lengths, circular shifts, or point mutations</strong>—"
         "to cluster them purely from their fixed-length Ramanujan Periodicity Fingerprints."
         "</div>",
@@ -644,13 +695,13 @@ with tab3:
                 x=names,
                 y=names,
                 text_auto=True,
-                color_continuous_scale="Teal",
+                color_continuous_scale="Tealgrn",
                 zmin=0,
                 zmax=1,
                 title="Alignment-Free Cosine Similarity Matrix",
             )
-            style_clinical_plotly(fig_sim, height=440)
-            st.plotly_chart(fig_sim, use_container_width=True)
+            style_scientific_plotly(fig_sim)
+            st.plotly_chart(fig_sim, use_container_width=True, config=PLOTLY_CONFIG)
 
         with p2:
             fig_dend = ff.create_dendrogram(
@@ -660,13 +711,13 @@ with tab3:
                 distfun=lambda x: pdist(x, metric="cosine"),
                 linkagefun=lambda d: linkage(d, method="average"),
             )
-            fig_dend.update_traces(line=dict(color=MEDICAL_TEAL, width=2))
+            fig_dend.update_traces(line=dict(color=ROYAL_BLUE, width=2.2))
             fig_dend.update_layout(
                 title="Hierarchical Phylogeny Tree (Zero Sequence Alignment)",
                 xaxis_title="Cosine Distance",
             )
-            style_clinical_plotly(fig_dend, height=440)
-            st.plotly_chart(fig_dend, use_container_width=True)
+            style_scientific_plotly(fig_dend)
+            st.plotly_chart(fig_dend, use_container_width=True, config=PLOTLY_CONFIG)
 
 # ==============================================================================
 # TAB 4: Math Under the Hood
@@ -695,17 +746,18 @@ with tab4:
 
     m_left, m_right = st.columns(2)
     with m_left:
+        cq_colors = [VIBRANT_TEAL if val >= 0 else ROYAL_BLUE for val in cq_vec]
         fig_cq = px.bar(
             x=np.arange(q_inspect),
             y=cq_vec,
             labels={"x": "Index n", "y": f"c_{q_inspect}(n)"},
             title=f"Exact Integer Ramanujan Sum Sequence c_{q_inspect}(n)",
         )
-        fig_cq.update_traces(marker_color=MEDICAL_TEAL, marker_line_width=0)
+        fig_cq.update_traces(marker_color=cq_colors, marker_line_width=0)
         fig_cq.add_hline(y=0, line_color="#94A3B8", line_width=1)
         fig_cq.update_xaxes(dtick=1)
-        style_clinical_plotly(fig_cq)
-        st.plotly_chart(fig_cq, use_container_width=True)
+        style_scientific_plotly(fig_cq)
+        st.plotly_chart(fig_cq, use_container_width=True, config=PLOTLY_CONFIG)
 
     with m_right:
         orth = np.round(orthogonality_matrix(8), 3)
@@ -714,10 +766,10 @@ with tab4:
             x=[f"c_{i}" for i in range(1, 9)],
             y=[f"c_{i}" for i in range(1, 9)],
             text_auto=True,
-            color_continuous_scale="Teal",
+            color_continuous_scale="Tealgrn",
             zmin=0,
             zmax=1,
             title="Exact Orthogonality Matrix (q = 1..8 over lcm = 840)",
         )
-        style_clinical_plotly(fig_orth)
-        st.plotly_chart(fig_orth, use_container_width=True)
+        style_scientific_plotly(fig_orth)
+        st.plotly_chart(fig_orth, use_container_width=True, config=PLOTLY_CONFIG)
