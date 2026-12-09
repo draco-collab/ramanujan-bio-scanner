@@ -47,10 +47,11 @@ EMERALD_ACCENT = "#059669"
 CORAL_ROSE = "#F43F5E"
 
 PLOTLY_CONFIG = {
-    "displayModeBar": False,
+    "displayModeBar": True,
+    "displaylogo": False,
     "responsive": True,
     "scrollZoom": False,
-    "displaylogo": False,
+    "modeBarButtonsToRemove": ["select2d", "lasso2d", "autoScale2d", "toImage"],
 }
 
 st.set_page_config(
@@ -72,7 +73,7 @@ DASHBOARD_CSS = """
 }
 
 .block-container {
-    padding: 1.25rem 1.25rem 3rem 1.25rem;
+    padding: 4.25rem 1.25rem 3rem 1.25rem !important;
     max-width: 100%;
 }
 
@@ -222,9 +223,36 @@ DASHBOARD_CSS = """
 [data-testid="stMetricValue"] > div {
     color: #0F172A;
     font-weight: 700;
-    font-size: 1.5rem;
+    font-size: 1.45rem;
     line-height: 1.3;
     overflow: visible;
+}
+
+/* Native Container Cards & Plotly Modebar Styling */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+[data-testid="stDataFrame"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.js-plotly-plot .plotly .modebar {
+    top: 4px !important;
+    right: 6px !important;
+    background: rgba(241, 245, 249, 0.95) !important;
+    border-radius: 8px !important;
+    padding: 2px 4px !important;
+}
+
+.js-plotly-plot .plotly .modebar-btn {
+    padding: 4px 6px !important;
 }
 
 /* External Chart Headings */
@@ -233,20 +261,12 @@ DASHBOARD_CSS = """
     font-weight: 700;
     color: #0F172A;
     line-height: 1.35;
-    margin: 0.35rem 0 0.45rem 0;
+    margin: 0.15rem 0 0.35rem 0;
     word-wrap: break-word;
     overflow-wrap: break-word;
 }
 
-/* Elevated Containers for Charts & Dataframes (No overflow:hidden or fixed heights) */
-[data-testid="stPlotlyChart"],
-[data-testid="stDataFrame"] {
-    background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 8px 10px;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-}
+/* Elevated Containers for Dataframes (Plotly charts use native st.container(border=True)) */
 
 /* Scientific Callout Banners */
 .callout-teal {
@@ -318,7 +338,7 @@ DASHBOARD_CSS = """
 /* Mobile-First Responsive Rules */
 @media (max-width: 768px) {
     .block-container {
-        padding: 1.25rem 1.25rem 3rem 1.25rem;
+        padding: 4.25rem 1.25rem 3rem 1.25rem !important;
     }
 
     .hero-banner {
@@ -393,23 +413,25 @@ def encode_sequence(seq: str, mode: str) -> np.ndarray:
 
 
 def style_scientific_plotly(fig: go.Figure) -> go.Figure:
-    """Apply stable white/slate styling, fixed axes, and fixed height to Plotly figures."""
+    """Apply stable white/slate styling, pan dragmode, dedicated modebar margin, and fixed height."""
     fig.update_layout(
         template="plotly_white",
         title=None,
         paper_bgcolor=CHART_PAPER_BG,
         plot_bgcolor=CHART_PLOT_BG,
         autosize=True,
-        height=380,
+        height=390,
+        dragmode="pan",
         font=dict(
             family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
             color=TEXT_PRIMARY,
             size=12,
         ),
-        margin=dict(l=52, r=20, t=20, b=46),
+        margin=dict(l=68, r=20, t=48, b=55),
     )
     fig.update_xaxes(
-        fixedrange=True,
+        fixedrange=False,
+        automargin=True,
         gridcolor=BORDER_COLOR,
         linecolor="#CBD5E1",
         zerolinecolor="#CBD5E1",
@@ -417,7 +439,8 @@ def style_scientific_plotly(fig: go.Figure) -> go.Figure:
         title_font=dict(color=TEXT_PRIMARY),
     )
     fig.update_yaxes(
-        fixedrange=True,
+        fixedrange=False,
+        automargin=True,
         gridcolor=BORDER_COLOR,
         linecolor="#CBD5E1",
         zerolinecolor="#CBD5E1",
@@ -578,37 +601,39 @@ with tab1:
 
         col_left, col_right = st.columns([3, 2])
         with col_left:
-            fig_heat = px.imshow(
-                energy_map[1:],
-                x=np.arange(len(seq_active)),
-                y=periods[1:],
-                aspect="auto",
-                origin="lower",
-                color_continuous_scale="Viridis",
-                labels={"x": "Sequence Position (Index)", "y": "Integer Period (q)", "color": "RFB Energy"},
-            )
-            style_scientific_plotly(fig_heat)
-            st.markdown(
-                "<div class='chart-heading'>Localized Time-Period Map (L2-Normalized FIR Ramanujan Filter Bank)</div>",
-                unsafe_allow_html=True,
-            )
-            st.plotly_chart(fig_heat, use_container_width=True, config=PLOTLY_CONFIG)
+            with st.container(border=True):
+                fig_heat = px.imshow(
+                    energy_map[1:],
+                    x=np.arange(len(seq_active)),
+                    y=periods[1:],
+                    aspect="auto",
+                    origin="lower",
+                    color_continuous_scale="Viridis",
+                    labels={"x": "Sequence Position (Index)", "y": "Integer Period (q)", "color": "RFB Energy"},
+                )
+                style_scientific_plotly(fig_heat)
+                st.markdown(
+                    "<div class='chart-heading'>Localized Time-Period Map (L2-Normalized FIR Ramanujan Filter Bank)</div>",
+                    unsafe_allow_html=True,
+                )
+                st.plotly_chart(fig_heat, use_container_width=True, config=PLOTLY_CONFIG)
 
         with col_right:
-            bar_colors = [ROYAL_BLUE if int(p) == top_q else VIBRANT_TEAL for p in periods[1:]]
-            fig_spec = px.bar(
-                x=periods[1:],
-                y=strengths[1:],
-                labels={"x": "Integer Period (q)", "y": "DOF-Normalized Subspace Strength"},
-            )
-            fig_spec.update_traces(marker_color=bar_colors, marker_line_width=0)
-            fig_spec.update_xaxes(dtick=1)
-            style_scientific_plotly(fig_spec)
-            st.markdown(
-                "<div class='chart-heading'>Global Ramanujan Strength-vs-Period Spectrum</div>",
-                unsafe_allow_html=True,
-            )
-            st.plotly_chart(fig_spec, use_container_width=True, config=PLOTLY_CONFIG)
+            with st.container(border=True):
+                bar_colors = [ROYAL_BLUE if int(p) == top_q else VIBRANT_TEAL for p in periods[1:]]
+                fig_spec = px.bar(
+                    x=periods[1:],
+                    y=strengths[1:],
+                    labels={"x": "Integer Period (q)", "y": "DOF-Normalized Subspace Strength"},
+                )
+                fig_spec.update_traces(marker_color=bar_colors, marker_line_width=0)
+                fig_spec.update_xaxes(dtick=1)
+                style_scientific_plotly(fig_spec)
+                st.markdown(
+                    "<div class='chart-heading'>Global Ramanujan Strength-vs-Period Spectrum</div>",
+                    unsafe_allow_html=True,
+                )
+                st.plotly_chart(fig_spec, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.subheader("Detected Tandem Repeat Regions")
         if detections:
@@ -673,44 +698,46 @@ with tab2:
 
         b1, b2 = st.columns(2)
         with b1:
-            ram_colors = [ROYAL_BLUE if int(p) == top_ram_q else VIBRANT_TEAL for p in p_ram[1:]]
-            fig_r = px.bar(
-                x=p_ram[1:],
-                y=s_ram[1:],
-                labels={"x": "Integer Period q", "y": "Normalized Strength"},
-            )
-            fig_r.update_traces(marker_color=ram_colors, marker_line_width=0)
-            fig_r.update_xaxes(dtick=1)
-            style_scientific_plotly(fig_r)
-            st.markdown(
-                "<div class='chart-heading'>Ramanujan Subspace Spectrum (Sharp Integer Peaks)</div>",
-                unsafe_allow_html=True,
-            )
-            st.plotly_chart(fig_r, use_container_width=True, config=PLOTLY_CONFIG)
-        with b2:
-            fig_d = go.Figure()
-            fig_d.add_trace(
-                go.Scatter(
-                    x=p_dft,
-                    y=s_dft,
-                    mode="lines+markers",
-                    name="DFT Power",
-                    line=dict(color=CORAL_ROSE, width=2.5),
-                    marker=dict(color=CORAL_ROSE, size=7),
-                    fill="tozeroy",
-                    fillcolor="#FFE4E6",
+            with st.container(border=True):
+                ram_colors = [ROYAL_BLUE if int(p) == top_ram_q else VIBRANT_TEAL for p in p_ram[1:]]
+                fig_r = px.bar(
+                    x=p_ram[1:],
+                    y=s_ram[1:],
+                    labels={"x": "Integer Period q", "y": "Normalized Strength"},
                 )
-            )
-            fig_d.update_layout(
-                xaxis_title="Period (N / k)",
-                yaxis_title="DFT Power",
-            )
-            style_scientific_plotly(fig_d)
-            st.markdown(
-                "<div class='chart-heading'>Standard DFT Power Spectrum Mapped to Period = N / k</div>",
-                unsafe_allow_html=True,
-            )
-            st.plotly_chart(fig_d, use_container_width=True, config=PLOTLY_CONFIG)
+                fig_r.update_traces(marker_color=ram_colors, marker_line_width=0)
+                fig_r.update_xaxes(dtick=1)
+                style_scientific_plotly(fig_r)
+                st.markdown(
+                    "<div class='chart-heading'>Ramanujan Subspace Spectrum (Sharp Integer Peaks)</div>",
+                    unsafe_allow_html=True,
+                )
+                st.plotly_chart(fig_r, use_container_width=True, config=PLOTLY_CONFIG)
+        with b2:
+            with st.container(border=True):
+                fig_d = go.Figure()
+                fig_d.add_trace(
+                    go.Scatter(
+                        x=p_dft,
+                        y=s_dft,
+                        mode="lines+markers",
+                        name="DFT Power",
+                        line=dict(color=CORAL_ROSE, width=2.5),
+                        marker=dict(color=CORAL_ROSE, size=7),
+                        fill="tozeroy",
+                        fillcolor="#FFE4E6",
+                    )
+                )
+                fig_d.update_layout(
+                    xaxis_title="Period (N / k)",
+                    yaxis_title="DFT Power",
+                )
+                style_scientific_plotly(fig_d)
+                st.markdown(
+                    "<div class='chart-heading'>Standard DFT Power Spectrum Mapped to Period = N / k</div>",
+                    unsafe_allow_html=True,
+                )
+                st.plotly_chart(fig_d, use_container_width=True, config=PLOTLY_CONFIG)
     else:
         st.warning("Provide at least 10 bases or amino acids in Tab 1 to run the Ramanujan vs. DFT benchmark.")
 
@@ -740,40 +767,42 @@ with tab3:
 
         p1, p2 = st.columns(2)
         with p1:
-            fig_sim = px.imshow(
-                np.round(cos_sim, 3),
-                x=names,
-                y=names,
-                text_auto=True,
-                color_continuous_scale="Tealgrn",
-                zmin=0,
-                zmax=1,
-            )
-            style_scientific_plotly(fig_sim)
-            st.markdown(
-                "<div class='chart-heading'>Alignment-Free Cosine Similarity Matrix</div>",
-                unsafe_allow_html=True,
-            )
-            st.plotly_chart(fig_sim, use_container_width=True, config=PLOTLY_CONFIG)
+            with st.container(border=True):
+                fig_sim = px.imshow(
+                    np.round(cos_sim, 3),
+                    x=names,
+                    y=names,
+                    text_auto=True,
+                    color_continuous_scale="Tealgrn",
+                    zmin=0,
+                    zmax=1,
+                )
+                style_scientific_plotly(fig_sim)
+                st.markdown(
+                    "<div class='chart-heading'>Alignment-Free Cosine Similarity Matrix</div>",
+                    unsafe_allow_html=True,
+                )
+                st.plotly_chart(fig_sim, use_container_width=True, config=PLOTLY_CONFIG)
 
         with p2:
-            fig_dend = ff.create_dendrogram(
-                fps,
-                orientation="left",
-                labels=names,
-                distfun=lambda x: pdist(x, metric="cosine"),
-                linkagefun=lambda d: linkage(d, method="average"),
-            )
-            fig_dend.update_traces(line=dict(color=ROYAL_BLUE, width=2.2))
-            fig_dend.update_layout(
-                xaxis_title="Cosine Distance",
-            )
-            style_scientific_plotly(fig_dend)
-            st.markdown(
-                "<div class='chart-heading'>Hierarchical Phylogeny Tree (Zero Sequence Alignment)</div>",
-                unsafe_allow_html=True,
-            )
-            st.plotly_chart(fig_dend, use_container_width=True, config=PLOTLY_CONFIG)
+            with st.container(border=True):
+                fig_dend = ff.create_dendrogram(
+                    fps,
+                    orientation="left",
+                    labels=names,
+                    distfun=lambda x: pdist(x, metric="cosine"),
+                    linkagefun=lambda d: linkage(d, method="average"),
+                )
+                fig_dend.update_traces(line=dict(color=ROYAL_BLUE, width=2.2))
+                fig_dend.update_layout(
+                    xaxis_title="Cosine Distance",
+                )
+                style_scientific_plotly(fig_dend)
+                st.markdown(
+                    "<div class='chart-heading'>Hierarchical Phylogeny Tree (Zero Sequence Alignment)</div>",
+                    unsafe_allow_html=True,
+                )
+                st.plotly_chart(fig_dend, use_container_width=True, config=PLOTLY_CONFIG)
 
 # ==============================================================================
 # TAB 4: Math Under the Hood
@@ -802,36 +831,38 @@ with tab4:
 
     m_left, m_right = st.columns(2)
     with m_left:
-        cq_colors = [VIBRANT_TEAL if val >= 0 else ROYAL_BLUE for val in cq_vec]
-        fig_cq = px.bar(
-            x=np.arange(q_inspect),
-            y=cq_vec,
-            labels={"x": "Index n", "y": f"c_{q_inspect}(n)"},
-        )
-        fig_cq.update_traces(marker_color=cq_colors, marker_line_width=0)
-        fig_cq.add_hline(y=0, line_color="#94A3B8", line_width=1)
-        fig_cq.update_xaxes(dtick=1)
-        style_scientific_plotly(fig_cq)
-        st.markdown(
-            f"<div class='chart-heading'>Exact Integer Ramanujan Sum Sequence c_{q_inspect}(n)</div>",
-            unsafe_allow_html=True,
-        )
-        st.plotly_chart(fig_cq, use_container_width=True, config=PLOTLY_CONFIG)
+        with st.container(border=True):
+            cq_colors = [VIBRANT_TEAL if val >= 0 else ROYAL_BLUE for val in cq_vec]
+            fig_cq = px.bar(
+                x=np.arange(q_inspect),
+                y=cq_vec,
+                labels={"x": "Index n", "y": f"c_{q_inspect}(n)"},
+            )
+            fig_cq.update_traces(marker_color=cq_colors, marker_line_width=0)
+            fig_cq.add_hline(y=0, line_color="#94A3B8", line_width=1)
+            fig_cq.update_xaxes(dtick=1)
+            style_scientific_plotly(fig_cq)
+            st.markdown(
+                f"<div class='chart-heading'>Exact Integer Ramanujan Sum Sequence c_{q_inspect}(n)</div>",
+                unsafe_allow_html=True,
+            )
+            st.plotly_chart(fig_cq, use_container_width=True, config=PLOTLY_CONFIG)
 
     with m_right:
-        orth = np.round(orthogonality_matrix(8), 3)
-        fig_orth = px.imshow(
-            orth,
-            x=[f"c_{i}" for i in range(1, 9)],
-            y=[f"c_{i}" for i in range(1, 9)],
-            text_auto=True,
-            color_continuous_scale="Tealgrn",
-            zmin=0,
-            zmax=1,
-        )
-        style_scientific_plotly(fig_orth)
-        st.markdown(
-            "<div class='chart-heading'>Exact Orthogonality Matrix (q = 1..8 over lcm = 840)</div>",
-            unsafe_allow_html=True,
-        )
-        st.plotly_chart(fig_orth, use_container_width=True, config=PLOTLY_CONFIG)
+        with st.container(border=True):
+            orth = np.round(orthogonality_matrix(8), 3)
+            fig_orth = px.imshow(
+                orth,
+                x=[f"c_{i}" for i in range(1, 9)],
+                y=[f"c_{i}" for i in range(1, 9)],
+                text_auto=True,
+                color_continuous_scale="Tealgrn",
+                zmin=0,
+                zmax=1,
+            )
+            style_scientific_plotly(fig_orth)
+            st.markdown(
+                "<div class='chart-heading'>Exact Orthogonality Matrix (q = 1..8 over lcm = 840)</div>",
+                unsafe_allow_html=True,
+            )
+            st.plotly_chart(fig_orth, use_container_width=True, config=PLOTLY_CONFIG)
