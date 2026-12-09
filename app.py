@@ -47,6 +47,7 @@ EMERALD_ACCENT = "#059669"
 CORAL_ROSE = "#F43F5E"
 
 PLOTLY_CONFIG = {
+    "displayModeBar": False,
     "responsive": True,
     "scrollZoom": False,
     "displaylogo": False,
@@ -127,11 +128,14 @@ DASHBOARD_CSS = """
 /* Tab Bar Styling */
 [data-baseweb="tab-list"] {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
     gap: 0.5rem;
     background-color: transparent;
     border-bottom: 2px solid #E2E8F0;
-    padding-bottom: 6px;
+    padding-bottom: 0.25rem;
     margin-bottom: 16px;
 }
 
@@ -139,10 +143,11 @@ DASHBOARD_CSS = """
     background-color: #FFFFFF;
     border: 1px solid #E2E8F0;
     border-radius: 10px;
-    padding: 0.55rem 1rem;
+    padding: 0.5rem 0.85rem;
     font-weight: 600;
     color: #475569;
     white-space: nowrap;
+    flex-shrink: 0;
     transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -171,6 +176,7 @@ DASHBOARD_CSS = """
     border-top: 3px solid #0D9488;
     border-radius: 12px;
     padding: 14px 18px;
+    overflow: visible;
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
 }
 
@@ -212,9 +218,24 @@ DASHBOARD_CSS = """
     font-weight: 600;
 }
 
-[data-testid="stMetricValue"] {
+[data-testid="stMetricValue"],
+[data-testid="stMetricValue"] > div {
     color: #0F172A;
     font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 1.3;
+    overflow: visible;
+}
+
+/* External Chart Headings */
+.chart-heading {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.35;
+    margin: 0.35rem 0 0.45rem 0;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 /* Elevated Containers for Charts & Dataframes (No overflow:hidden or fixed heights) */
@@ -266,6 +287,12 @@ DASHBOARD_CSS = """
 }
 
 /* Primary & Download Buttons */
+.stButton,
+.stDownloadButton {
+    position: static;
+    width: 100%;
+}
+
 .stButton > button,
 .stDownloadButton > button {
     background: linear-gradient(90deg, #0D9488, #0284C7);
@@ -273,8 +300,10 @@ DASHBOARD_CSS = """
     border: none;
     border-radius: 10px;
     font-weight: 600;
+    width: 100%;
     min-height: 44px;
-    margin: 0.4rem 0;
+    margin: 0.5rem 0;
+    position: static;
     padding: 0.55rem 1.2rem;
     box-shadow: 0 2px 6px rgba(13, 148, 136, 0.22);
     transition: filter 0.15s ease, transform 0.1s ease;
@@ -318,18 +347,25 @@ DASHBOARD_CSS = """
     }
 
     [data-baseweb="tab-list"] {
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        overflow-x: auto;
         gap: 0.5rem;
+        padding-bottom: 0.25rem;
     }
 
     [data-baseweb="tab"] {
-        padding: 0.5rem 0.8rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 0.5rem 0.85rem;
         font-size: 0.86rem;
     }
 
     .stButton > button,
     .stDownloadButton > button {
-        width: 100% !important;
+        width: 100%;
+        min-height: 44px;
+        margin: 0.5rem 0;
+        position: static;
     }
 }
 </style>
@@ -357,9 +393,10 @@ def encode_sequence(seq: str, mode: str) -> np.ndarray:
 
 
 def style_scientific_plotly(fig: go.Figure) -> go.Figure:
-    """Apply stable white/slate styling and fixed dimensions so Plotly charts never disappear on zoom/pan."""
+    """Apply stable white/slate styling, fixed axes, and fixed height to Plotly figures."""
     fig.update_layout(
         template="plotly_white",
+        title=None,
         paper_bgcolor=CHART_PAPER_BG,
         plot_bgcolor=CHART_PLOT_BG,
         autosize=True,
@@ -369,10 +406,10 @@ def style_scientific_plotly(fig: go.Figure) -> go.Figure:
             color=TEXT_PRIMARY,
             size=12,
         ),
-        title=dict(font=dict(size=15, color=TEXT_PRIMARY), x=0.01, xanchor="left"),
-        margin=dict(l=52, r=24, t=54, b=46),
+        margin=dict(l=52, r=20, t=20, b=46),
     )
     fig.update_xaxes(
+        fixedrange=True,
         gridcolor=BORDER_COLOR,
         linecolor="#CBD5E1",
         zerolinecolor="#CBD5E1",
@@ -380,6 +417,7 @@ def style_scientific_plotly(fig: go.Figure) -> go.Figure:
         title_font=dict(color=TEXT_PRIMARY),
     )
     fig.update_yaxes(
+        fixedrange=True,
         gridcolor=BORDER_COLOR,
         linecolor="#CBD5E1",
         zerolinecolor="#CBD5E1",
@@ -548,9 +586,12 @@ with tab1:
                 origin="lower",
                 color_continuous_scale="Viridis",
                 labels={"x": "Sequence Position (Index)", "y": "Integer Period (q)", "color": "RFB Energy"},
-                title="Localized Time-Period Map (L2-Normalized FIR Ramanujan Filter Bank)",
             )
             style_scientific_plotly(fig_heat)
+            st.markdown(
+                "<div class='chart-heading'>Localized Time-Period Map (L2-Normalized FIR Ramanujan Filter Bank)</div>",
+                unsafe_allow_html=True,
+            )
             st.plotly_chart(fig_heat, use_container_width=True, config=PLOTLY_CONFIG)
 
         with col_right:
@@ -559,11 +600,14 @@ with tab1:
                 x=periods[1:],
                 y=strengths[1:],
                 labels={"x": "Integer Period (q)", "y": "DOF-Normalized Subspace Strength"},
-                title="Global Ramanujan Strength-vs-Period Spectrum",
             )
             fig_spec.update_traces(marker_color=bar_colors, marker_line_width=0)
             fig_spec.update_xaxes(dtick=1)
             style_scientific_plotly(fig_spec)
+            st.markdown(
+                "<div class='chart-heading'>Global Ramanujan Strength-vs-Period Spectrum</div>",
+                unsafe_allow_html=True,
+            )
             st.plotly_chart(fig_spec, use_container_width=True, config=PLOTLY_CONFIG)
 
         st.subheader("Detected Tandem Repeat Regions")
@@ -634,11 +678,14 @@ with tab2:
                 x=p_ram[1:],
                 y=s_ram[1:],
                 labels={"x": "Integer Period q", "y": "Normalized Strength"},
-                title="Ramanujan Subspace Spectrum (Sharp Integer Peaks)",
             )
             fig_r.update_traces(marker_color=ram_colors, marker_line_width=0)
             fig_r.update_xaxes(dtick=1)
             style_scientific_plotly(fig_r)
+            st.markdown(
+                "<div class='chart-heading'>Ramanujan Subspace Spectrum (Sharp Integer Peaks)</div>",
+                unsafe_allow_html=True,
+            )
             st.plotly_chart(fig_r, use_container_width=True, config=PLOTLY_CONFIG)
         with b2:
             fig_d = go.Figure()
@@ -655,11 +702,14 @@ with tab2:
                 )
             )
             fig_d.update_layout(
-                title="Standard DFT Power Spectrum Mapped to Period = N / k",
                 xaxis_title="Period (N / k)",
                 yaxis_title="DFT Power",
             )
             style_scientific_plotly(fig_d)
+            st.markdown(
+                "<div class='chart-heading'>Standard DFT Power Spectrum Mapped to Period = N / k</div>",
+                unsafe_allow_html=True,
+            )
             st.plotly_chart(fig_d, use_container_width=True, config=PLOTLY_CONFIG)
     else:
         st.warning("Provide at least 10 bases or amino acids in Tab 1 to run the Ramanujan vs. DFT benchmark.")
@@ -698,9 +748,12 @@ with tab3:
                 color_continuous_scale="Tealgrn",
                 zmin=0,
                 zmax=1,
-                title="Alignment-Free Cosine Similarity Matrix",
             )
             style_scientific_plotly(fig_sim)
+            st.markdown(
+                "<div class='chart-heading'>Alignment-Free Cosine Similarity Matrix</div>",
+                unsafe_allow_html=True,
+            )
             st.plotly_chart(fig_sim, use_container_width=True, config=PLOTLY_CONFIG)
 
         with p2:
@@ -713,10 +766,13 @@ with tab3:
             )
             fig_dend.update_traces(line=dict(color=ROYAL_BLUE, width=2.2))
             fig_dend.update_layout(
-                title="Hierarchical Phylogeny Tree (Zero Sequence Alignment)",
                 xaxis_title="Cosine Distance",
             )
             style_scientific_plotly(fig_dend)
+            st.markdown(
+                "<div class='chart-heading'>Hierarchical Phylogeny Tree (Zero Sequence Alignment)</div>",
+                unsafe_allow_html=True,
+            )
             st.plotly_chart(fig_dend, use_container_width=True, config=PLOTLY_CONFIG)
 
 # ==============================================================================
@@ -751,12 +807,15 @@ with tab4:
             x=np.arange(q_inspect),
             y=cq_vec,
             labels={"x": "Index n", "y": f"c_{q_inspect}(n)"},
-            title=f"Exact Integer Ramanujan Sum Sequence c_{q_inspect}(n)",
         )
         fig_cq.update_traces(marker_color=cq_colors, marker_line_width=0)
         fig_cq.add_hline(y=0, line_color="#94A3B8", line_width=1)
         fig_cq.update_xaxes(dtick=1)
         style_scientific_plotly(fig_cq)
+        st.markdown(
+            f"<div class='chart-heading'>Exact Integer Ramanujan Sum Sequence c_{q_inspect}(n)</div>",
+            unsafe_allow_html=True,
+        )
         st.plotly_chart(fig_cq, use_container_width=True, config=PLOTLY_CONFIG)
 
     with m_right:
@@ -769,7 +828,10 @@ with tab4:
             color_continuous_scale="Tealgrn",
             zmin=0,
             zmax=1,
-            title="Exact Orthogonality Matrix (q = 1..8 over lcm = 840)",
         )
         style_scientific_plotly(fig_orth)
+        st.markdown(
+            "<div class='chart-heading'>Exact Orthogonality Matrix (q = 1..8 over lcm = 840)</div>",
+            unsafe_allow_html=True,
+        )
         st.plotly_chart(fig_orth, use_container_width=True, config=PLOTLY_CONFIG)
